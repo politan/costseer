@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "../db/supabase.client";
 import type { ProfileDTO } from "../types/profiles";
+import { HttpError } from "./http";
 
 /**
  * Fetches the profile of a user along with their associated plan information.
@@ -38,13 +39,13 @@ export async function fetchProfileWithPlan(
         if (error.code === "PGRST116") {
             return null;
         }
-        // For other errors, throw to be handled by caller
-        throw new Error(`Failed to fetch profile: ${error.message}`);
+        // For other errors, throw HttpError for consistent error handling
+        throw new HttpError(500, "database_error", `Failed to fetch profile: ${error.message}`);
     }
 
     // Validate that plan data exists (should always exist due to FK constraint)
     if (!data.plan) {
-        throw new Error("Profile exists but associated plan not found");
+        throw new HttpError(500, "data_integrity_error", "Profile exists but associated plan not found");
     }
 
     // Transform the response to match ProfileDTO structure
