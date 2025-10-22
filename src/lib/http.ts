@@ -72,12 +72,19 @@ export function handleApiError(error: unknown): Response {
     return createErrorResponse(500, "internal_error", "An unexpected error occurred");
 }
 
-export function successResponse<T>(data: T, statusCode: number = 200): Response {
+export function successResponse<T>(
+    data: T,
+    statusCode: number = 200,
+    additionalHeaders?: Record<string, string>
+): Response {
+    const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...additionalHeaders,
+    };
+
     return new Response(JSON.stringify(data), {
         status: statusCode,
-        headers: {
-            "Content-Type": "application/json",
-        },
+        headers,
     });
 }
 
